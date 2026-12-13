@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>VRIL — Vision-Language Reasoning &amp; Faithfulness Laboratory</title>
+    <meta
+      name="description"
+      content="Void Cinematic Experimental Environment for empirical evaluation of Visual Grounding, Counterfactual Interventions, Reasoning Faithfulness, Hallucination &amp; Bias, and Statistical Reproducibility in Vision-Language Models."
+    />
+    <meta property="og:title" content="VRIL — Vision-Language Reasoning &amp; Faithfulness Laboratory" />
+    <meta
+      property="og:description"
+      content="Institutional AI Tools Initiative — Understand the Evidence. Test the Reasoning. Measure the Faithfulness."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#040609" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <link rel="manifest" href="manifest.json" />
+    <link rel="stylesheet" href="style.css" />
+
+    <!-- three.js + XR Blocks (optional 3D layer). The lab works even if these fail to load. -->
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.186.0/build/three.module.js",
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.186.0/examples/jsm/",
+          "xrblocks": "https://cdn.jsdelivr.net/gh/google/xrblocks@build/xrblocks.js",
+          "xrblocks/addons/": "https://cdn.jsdelivr.net/gh/google/xrblocks@build/addons/"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <div id="vril-root"></div>
+    <noscript>VRIL needs JavaScript enabled.</noscript>
+    <script type="module" src="app.js"></script>
+  </body>
+</html>

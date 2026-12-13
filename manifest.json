@@ -1,0 +1,12 @@
+{
+  "name": "VRIL — Vision-Language Reasoning & Faithfulness Laboratory",
+  "short_name": "VRIL Lab",
+  "description": "Independent bilingual scientific research environment for evaluating Vision-Language Model grounding, counterfactual sensitivity, faithfulness, hallucination, and statistical reproducibility.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#040609",
+  "theme_color": "#040609",
+  "orientation": "any",
+  "scope": "./",
+  "lang": "fa"
+}

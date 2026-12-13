@@ -1,0 +1,860 @@
+:root {
+  --void-black: #040609;
+  --deep-space: #080d13;
+  --chrome-silver: #b9c5d0;
+  --ice-white: #eaf6ff;
+  --electric-cyan: #82dfff;
+  --muted-blue: #58788d;
+  --subtle-gray: #64717c;
+  --line-solid: rgba(185, 197, 208, 0.22);
+  --line-strong: rgba(130, 223, 255, 0.48);
+  --line-dotted: rgba(185, 197, 208, 0.26);
+  --line-dashed: rgba(88, 120, 141, 0.42);
+  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Arabic', Tahoma, sans-serif;
+  --font-mono: ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  /* Fluid base size: 13px on small phones → 16px on large desktops / TVs */
+  font-size: clamp(13px, 0.55vw + 10.6px, 16px);
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background-color: var(--void-black);
+  color: var(--ice-white);
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  line-height: 1.65;
+  overscroll-behavior: none;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* XR Blocks canvas sits cleanly behind the Void research layer */
+canvas {
+  display: block;
+}
+
+/* Discreet Void-styled XR Blocks entry button in bottom-right corner */
+#XRButtonWrapper {
+  position: fixed;
+  inset-block-end: 14px;
+  inset-inline-end: 20px;
+  width: auto;
+  height: auto;
+  z-index: 45;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  pointer-events: none;
+}
+
+#XRButtonWrapper > * {
+  pointer-events: auto;
+}
+
+#XRButtonWrapper h1 {
+  display: none;
+}
+
+.XRButton {
+  background: rgba(4, 6, 9, 0.85);
+  color: var(--chrome-silver);
+  border: 1px solid var(--line-solid);
+  border-radius: 0;
+  padding: 6px 14px;
+  min-width: auto;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  transition: border-color 0.2s ease, color 0.2s ease;
+}
+
+.XRButton::after {
+  display: none;
+}
+
+.XRButton:hover {
+  border-color: var(--electric-cyan);
+  color: var(--ice-white);
+}
+
+/* Main Void Laboratory Root */
+#vril-root {
+  position: fixed;
+  inset: 0;
+  height: 100vh;
+  height: 100dvh;
+  z-index: 20;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr); /* stops the wide nav from stretching the page */
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  pointer-events: none;
+  background: radial-gradient(
+    circle at 50% 42%,
+    rgba(130, 223, 255, 0.03) 0%,
+    rgba(8, 13, 19, 0.35) 55%,
+    rgba(4, 6, 9, 0.72) 100%
+  );
+}
+
+.vril-shell-header,
+.vril-workspace,
+.vril-shell-footer {
+  pointer-events: auto;
+  min-width: 0;
+}
+
+/* Top Telemetry & Spatial Navigation Bar — purely hairline & points */
+.vril-shell-header {
+  display: flex;
+  flex-direction: column;
+  border-block-end: 1px solid var(--line-solid);
+  background: linear-gradient(180deg, rgba(4, 6, 9, 0.92) 0%, rgba(4, 6, 9, 0.72) 100%);
+  backdrop-filter: blur(4px);
+}
+
+.vril-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px max(24px, env(safe-area-inset-left)) 10px max(24px, env(safe-area-inset-right));
+  border-block-end: 1px dotted var(--line-dotted);
+}
+
+.vril-brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.vril-pulse-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--electric-cyan);
+  box-shadow: 0 0 8px rgba(130, 223, 255, 0.8);
+  flex-shrink: 0;
+}
+
+.vril-pulse-dot.warn {
+  background: var(--chrome-silver);
+  box-shadow: none;
+  opacity: 0.5;
+}
+
+.vril-brand-title {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  letter-spacing: 0.22em;
+  color: var(--ice-white);
+  font-weight: 600;
+}
+
+.vril-brand-sub {
+  font-size: 11px;
+  color: var(--subtle-gray);
+  letter-spacing: 0.04em;
+}
+
+.vril-topbar-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+}
+
+.vril-status-line {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--chrome-silver);
+  padding-inline-end: 14px;
+  border-inline-end: 1px dashed var(--line-dashed);
+}
+
+/* Spatial Hairline Navigation */
+.vril-nav {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0 max(20px, env(safe-area-inset-left));
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  scroll-snap-type: x proximity;
+}
+
+.vril-nav::-webkit-scrollbar {
+  display: none;
+}
+
+.vril-nav-item {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  background: transparent;
+  border: none;
+  border-block-end: 1px solid transparent;
+  color: var(--subtle-gray);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  white-space: nowrap;
+  cursor: pointer;
+  scroll-snap-align: start;
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.vril-nav-item:hover {
+  color: var(--chrome-silver);
+}
+
+.vril-nav-item.active {
+  color: var(--ice-white);
+  border-block-end-color: var(--electric-cyan);
+}
+
+.vril-nav-dot {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--subtle-gray);
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.vril-nav-item.active .vril-nav-dot {
+  background: var(--electric-cyan);
+  transform: scale(1.4);
+}
+
+/* Workspace Scrollable Area — transparent over the 3D Void Canvas */
+.vril-workspace {
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 24px max(24px, env(safe-area-inset-right)) 24px max(24px, env(safe-area-inset-left));
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--muted-blue) transparent;
+}
+
+.vril-workspace-inner {
+  max-width: min(1680px, 100%);
+  margin: 0 auto;
+  min-width: 0;
+}
+
+/* Overview lets the 3D Chrome Core breathe in the center */
+.vril-overview-stage {
+  min-height: calc(100vh - 170px);
+  min-height: calc(100dvh - 170px);
+  display: grid;
+  grid-template-columns: 1fr minmax(260px, 340px) 1fr;
+  gap: 28px;
+  align-items: stretch;
+}
+
+.vril-overview-column {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 20px;
+  padding-block: 12px;
+  background: rgba(4, 6, 9, 0.55);
+  border-inline-start: 1px solid var(--line-solid);
+  padding-inline-start: 20px;
+}
+
+[dir='rtl'] .vril-overview-column.right-col {
+  border-inline-start: none;
+  border-inline-end: 1px solid var(--line-solid);
+  padding-inline-start: 0;
+  padding-inline-end: 20px;
+}
+
+.vril-overview-center-spacer {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  text-align: center;
+  padding-bottom: 18px;
+  pointer-events: none;
+}
+
+/* Hairline Structural Primitives (Strictly NO Cards) */
+.vril-section {
+  background: rgba(4, 6, 9, 0.72);
+  padding: 20px 24px;
+  border-block-start: 1px solid var(--line-solid);
+}
+
+.vril-section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 12px;
+  margin-bottom: 18px;
+  border-block-end: 1px dotted var(--line-dotted);
+}
+
+.vril-kicker {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--electric-cyan);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.vril-kicker::before {
+  content: '';
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--electric-cyan);
+}
+
+.vril-title {
+  margin: 4px 0 0;
+  font-size: 20px;
+  font-weight: 500;
+  color: var(--ice-white);
+  letter-spacing: -0.01em;
+}
+
+.vril-subtitle {
+  margin: 4px 0 0;
+  font-size: 12.5px;
+  color: var(--chrome-silver);
+  max-width: 78ch;
+}
+
+/* Grid Divisions separated ONLY by hairlines */
+.vril-split-2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  gap: 28px;
+}
+
+.vril-split-3 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+  gap: 24px;
+}
+
+.vril-rail-left {
+  border-inline-start: 1px solid var(--line-solid);
+  padding-inline-start: 18px;
+}
+
+.vril-rail-dashed {
+  border-block-start: 1px dashed var(--line-dashed);
+  padding-top: 14px;
+  margin-top: 14px;
+}
+
+.vril-rail-dotted {
+  border-block-end: 1px dotted var(--line-dotted);
+  padding-bottom: 10px;
+  margin-bottom: 10px;
+}
+
+/* Metric Datum Readout — pure typography + hairline tick */
+.vril-datum-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr));
+  gap: 18px;
+  padding: 12px 0;
+  border-block-start: 1px dotted var(--line-dotted);
+  border-block-end: 1px dotted var(--line-dotted);
+}
+
+.vril-datum {
+  border-inline-start: 1px solid var(--line-solid);
+  padding-inline-start: 12px;
+}
+
+.vril-datum-label {
+  font-size: 11px;
+  color: var(--subtle-gray);
+  display: block;
+}
+
+.vril-datum-value {
+  font-family: var(--font-mono);
+  font-size: 19px;
+  color: var(--ice-white);
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+
+.vril-datum-value.cyan {
+  color: var(--electric-cyan);
+}
+
+.vril-datum-tag {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--muted-blue);
+  letter-spacing: 0.08em;
+}
+
+/* Hairline Controls — zero rounded pills, zero decorative chrome */
+.vril-btn {
+  background: transparent;
+  color: var(--ice-white);
+  border: 1px solid var(--line-solid);
+  border-radius: 0;
+  padding: 7px 14px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  touch-action: manipulation;
+  max-width: 100%;
+  transition: border-color 0.18s ease, color 0.18s ease, background-color 0.18s ease;
+}
+
+.vril-btn:hover:not(:disabled) {
+  border-color: var(--electric-cyan);
+  color: var(--electric-cyan);
+  background: rgba(130, 223, 255, 0.04);
+}
+
+.vril-btn.primary {
+  border-color: var(--line-strong);
+  color: var(--electric-cyan);
+}
+
+.vril-btn:disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+}
+
+.vril-input,
+.vril-select,
+.vril-textarea {
+  width: 100%;
+  background: rgba(8, 13, 19, 0.78);
+  color: var(--ice-white);
+  border: none;
+  border-block-end: 1px solid var(--line-solid);
+  border-inline-start: 1px solid var(--line-dotted);
+  border-radius: 0;
+  padding: 7px 10px;
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  outline: none;
+  transition: border-color 0.2s ease;
+}
+
+.vril-input:focus,
+.vril-select:focus,
+.vril-textarea:focus {
+  border-block-end-color: var(--electric-cyan);
+  border-inline-start-color: var(--electric-cyan);
+}
+
+.vril-textarea {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  resize: vertical;
+  min-height: 76px;
+}
+
+.vril-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-bottom: 12px;
+}
+
+.vril-field-label {
+  font-size: 11px;
+  color: var(--chrome-silver);
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.vril-mono {
+  font-family: var(--font-mono);
+}
+
+/* Minimalist Hairline Ledger Table (no heavy grid lines) */
+.vril-ledger {
+  width: 100%;
+  min-width: 760px;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.vril-ledger th {
+  text-align: start;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--subtle-gray);
+  padding: 8px 10px;
+  border-block-end: 1px solid var(--line-solid);
+}
+
+.vril-ledger td {
+  padding: 8px 10px;
+  border-block-end: 1px dotted var(--line-dotted);
+  color: var(--chrome-silver);
+  vertical-align: top;
+}
+
+.vril-ledger tr:hover td {
+  color: var(--ice-white);
+  background: rgba(130, 223, 255, 0.02);
+}
+
+/* Canvas Viewport with crosshair frame */
+.vril-canvas-frame {
+  position: relative;
+  border: 1px solid var(--line-solid);
+  background: #030508;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 240px;
+}
+
+.vril-canvas-frame canvas {
+  max-width: 100%;
+  max-height: min(380px, 58vh);
+  max-height: min(380px, 58dvh);
+  width: auto;
+  height: auto;
+  cursor: crosshair;
+  touch-action: none; /* lets a finger draw a box instead of scrolling the page */
+}
+
+/* Provenance tag (text-only with hairline, never a pill) */
+.vril-provenance {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding-inline-start: 8px;
+  border-inline-start: 2px solid var(--muted-blue);
+  color: var(--chrome-silver);
+}
+
+.vril-provenance.measured {
+  border-inline-start-color: var(--electric-cyan);
+  color: var(--electric-cyan);
+}
+
+.vril-provenance.estimated {
+  border-inline-start-color: var(--chrome-silver);
+}
+
+.vril-provenance.reference {
+  border-inline-start-color: var(--subtle-gray);
+  color: var(--subtle-gray);
+}
+
+/* SVG Chart Container */
+.vril-chart-wrap {
+  border-block-start: 1px solid var(--line-solid);
+  padding-top: 12px;
+}
+
+.vril-chart-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.vril-chart-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+/* Footer status bar */
+.vril-shell-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 7px max(24px, env(safe-area-inset-right)) max(7px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left));
+  border-block-start: 1px solid var(--line-solid);
+  background: rgba(4, 6, 9, 0.9);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--subtle-gray);
+}
+
+/* Notice banner (hairline only) */
+.vril-notice {
+  border-inline-start: 2px solid var(--electric-cyan);
+  padding: 8px 14px;
+  margin-bottom: 16px;
+  font-size: 12px;
+  color: var(--chrome-silver);
+  background: rgba(8, 13, 19, 0.5);
+}
+
+.vril-notice.warn {
+  border-inline-start-color: #d9a066;
+}
+
+.vril-notice.error {
+  border-inline-start-color: #df7272;
+}
+
+/* Formula display */
+.vril-formula {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  color: var(--electric-cyan);
+  padding: 8px 12px;
+  border-inline-start: 1px solid var(--electric-cyan);
+  border-block-end: 1px dotted var(--line-dotted);
+  margin: 8px 0;
+  direction: ltr;
+  text-align: left;
+  overflow-x: auto;
+}
+
+/* ===================== Responsive layer ===================== */
+
+/* Scrollable tables (wrapped by JS) */
+.vril-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: var(--muted-blue) transparent;
+}
+
+.vril-ledger th {
+  white-space: nowrap;
+}
+
+.vril-ledger td {
+  overflow-wrap: break-word;
+  min-width: 7ch;
+}
+
+.vril-mono,
+.vril-subtitle,
+.vril-notice {
+  overflow-wrap: anywhere;
+}
+
+.vril-ledger td .vril-mono {
+  overflow-wrap: break-word;
+}
+
+.vril-btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Fixed inline widths must never overflow narrow screens */
+.vril-field[style*='width'],
+.vril-input[style*='width'],
+.vril-select[style*='width'] {
+  max-width: 100%;
+}
+
+img,
+svg,
+canvas,
+video {
+  max-width: 100%;
+}
+
+.vril-section-head > div[style*='display:flex'] {
+  flex-wrap: wrap;
+}
+
+/* Large tablets / small laptops */
+@media (max-width: 1024px) {
+  .vril-overview-stage {
+    grid-template-columns: 1fr;
+    min-height: auto;
+    gap: 16px;
+  }
+  .vril-overview-center-spacer {
+    min-height: 140px;
+    order: -1;
+  }
+  .vril-overview-column,
+  [dir='rtl'] .vril-overview-column.right-col {
+    border-inline-start: none;
+    border-inline-end: none;
+    border-block-start: 1px solid var(--line-solid);
+    padding-inline: 0;
+  }
+  .vril-rail-left {
+    border-inline-start: none;
+    padding-inline-start: 0;
+  }
+}
+
+/* Phones and small tablets */
+@media (max-width: 720px) {
+  .vril-topbar {
+    padding-block: 8px;
+    padding-inline: max(14px, env(safe-area-inset-left)) max(14px, env(safe-area-inset-right));
+    gap: 8px;
+  }
+  .vril-topbar-controls {
+    gap: 8px;
+    width: 100%;
+    justify-content: space-between;
+  }
+  .vril-status-line {
+    padding-inline-end: 8px;
+    font-size: 10px;
+  }
+  .vril-brand {
+    gap: 10px;
+  }
+  .vril-brand-title {
+    font-size: 12px;
+    letter-spacing: 0.12em;
+    line-height: 1.35;
+  }
+  .vril-nav {
+    padding-inline: max(8px, env(safe-area-inset-left)) max(8px, env(safe-area-inset-right));
+  }
+  .vril-nav-item {
+    padding: 11px 10px;
+  }
+  .vril-workspace {
+    padding: 12px max(12px, env(safe-area-inset-right)) 12px max(12px, env(safe-area-inset-left));
+  }
+  .vril-section {
+    padding: 14px;
+  }
+  .vril-title {
+    font-size: 17px;
+  }
+  .vril-split-2,
+  .vril-split-3 {
+    gap: 16px;
+  }
+  .vril-datum-value {
+    font-size: 17px;
+  }
+  .vril-shell-footer {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    padding-inline: max(14px, env(safe-area-inset-left)) max(14px, env(safe-area-inset-right));
+    font-size: 10px;
+  }
+  .vril-section-head {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  #XRButtonWrapper {
+    inset-block-end: 64px;
+    inset-inline-end: 12px;
+  }
+}
+
+@media (max-width: 420px) {
+  .vril-brand-sub {
+    display: none;
+  }
+  .vril-btn {
+    letter-spacing: 0.06em;
+  }
+}
+
+/* Short landscape phones: give content the height */
+@media (max-height: 480px) and (orientation: landscape) {
+  .vril-brand-sub,
+  .vril-shell-footer {
+    display: none;
+  }
+  .vril-topbar {
+    padding-block: 4px;
+  }
+  .vril-nav-item {
+    padding-block: 6px;
+  }
+  .vril-overview-center-spacer {
+    display: none;
+  }
+}
+
+/* Touch screens: comfortable targets, and 16px inputs so iOS never zooms on focus */
+@media (pointer: coarse) {
+  .vril-btn,
+  .vril-nav-item,
+  .XRButton {
+    min-height: 44px;
+  }
+  .vril-input,
+  .vril-select,
+  .vril-textarea {
+    font-size: 16px;
+    min-height: 44px;
+  }
+  .vril-textarea {
+    min-height: 96px;
+  }
+}
+
+/* Very large screens / TVs */
+@media (min-width: 1920px) {
+  .vril-workspace-inner {
+    max-width: min(1900px, 100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
